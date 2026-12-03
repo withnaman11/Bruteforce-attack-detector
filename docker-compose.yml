@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - db_data:/data
+    environment:
+      # Copy .env.example to .env and set real values before production use.
+      DATABASE_URL: sqlite:////data/bruteforce.db
+      CORS_ORIGINS: "http://localhost:5173,http://localhost:80,http://localhost"
+      DEMO_MODE: "true"
+      SECRET_KEY: "${SECRET_KEY:-change-me-in-production}"
+      ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
+      ADMIN_SALT: "${ADMIN_SALT:-}"
+      EVENT_INGEST_KEY: "${EVENT_INGEST_KEY:-}"
+      TIME_WINDOW_MINUTES: "${TIME_WINDOW_MINUTES:-2}"
+      MAX_FAILED_PER_USER: "${MAX_FAILED_PER_USER:-5}"
+      MAX_FAILED_PER_IP: "${MAX_FAILED_PER_IP:-10}"
+      MAX_ACCOUNTS_PER_IP: "${MAX_ACCOUNTS_PER_IP:-3}"
+      SUCCESS_AFTER_FAILURES: "${SUCCESS_AFTER_FAILURES:-3}"
+      FAST_BURST_SECONDS: "${FAST_BURST_SECONDS:-30}"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db_data:
